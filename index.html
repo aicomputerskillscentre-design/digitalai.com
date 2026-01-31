@@ -1,0 +1,537 @@
+// YouTube-Style JavaScript for Azar Academy TV
+
+// DOM Elements
+const menuToggle = document.getElementById('menuToggle');
+const sidebar = document.getElementById('sidebar');
+const searchInput = document.getElementById('searchInput');
+const searchBtn = document.getElementById('searchBtn');
+const videoPlayer = document.getElementById('videoPlayer');
+const videoTitle = document.getElementById('videoTitle');
+const videoDescription = document.getElementById('videoDescription');
+const videosGrid = document.getElementById('videosGrid');
+const upNextList = document.getElementById('upNextList');
+const likeBtn = document.getElementById('likeBtn');
+const dislikeBtn = document.getElementById('dislikeBtn');
+const subscribeBtn = document.getElementById('subscribeBtn');
+const videoModal = document.getElementById('videoModal');
+const closeModal = document.getElementById('closeModal');
+const modalTitle = document.getElementById('modalTitle');
+const modalVideo = document.getElementById('modalVideo');
+const modalDescription = document.getElementById('modalDescription');
+
+// Sample Islamic Videos Data
+const islamicVideos = [
+    {
+        id: 1,
+        title: "The Concept of Tawheed in Islam",
+        channel: "Azar-ul-Islam Academy",
+        views: "245K",
+        uploadDate: "2 months ago",
+        duration: "18:32",
+        thumbnail: "https://images.unsplash.com/photo-1516550893924-92d0d54e3e2c?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
+        description: "Learn about the fundamental Islamic concept of Tawheed (Oneness of Allah) and its importance in a Muslim's life. This lecture covers the three categories of Tawheed and their practical applications.",
+        category: "aqeedah",
+        likes: "12K",
+        dislikes: "150"
+    },
+    {
+        id: 2,
+        title: "How to Perform Salah (Prayer) Correctly",
+        channel: "Azar-ul-Islam Academy",
+        views: "512K",
+        uploadDate: "1 year ago",
+        duration: "25:15",
+        thumbnail: "https://images.unsplash.com/photo-1543332164-6e82f355badc?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
+        description: "Step-by-step guide to performing the five daily prayers according to the Sunnah of Prophet Muhammad (PBUH). Includes wudu, prayer positions, and common mistakes to avoid.",
+        category: "prayer",
+        likes: "28K",
+        dislikes: "320"
+    },
+    {
+        id: 3,
+        title: "Surah Al-Fatiha Tafsir (Complete Explanation)",
+        channel: "Azar-ul-Islam Academy",
+        views: "189K",
+        uploadDate: "3 months ago",
+        duration: "42:10",
+        thumbnail: "https://images.unsplash.com/photo-1596558450255-7a0cbabbbd5e?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
+        description: "Detailed explanation of the opening chapter of the Quran. Learn the meanings, virtues, and lessons from each verse of Surah Al-Fatiha.",
+        category: "quran",
+        likes: "15K",
+        dislikes: "210"
+    },
+    {
+        id: 4,
+        title: "The Life of Prophet Muhammad (PBUH) - Part 1",
+        channel: "Azar-ul-Islam Academy",
+        views: "356K",
+        uploadDate: "6 months ago",
+        duration: "38:45",
+        thumbnail: "https://images.unsplash.com/photo-1562774053-701939374585?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
+        description: "First part of a comprehensive series on the biography of Prophet Muhammad (PBUH). Covers his birth, early life, and the beginning of revelation.",
+        category: "seerah",
+        likes: "22K",
+        dislikes: "180"
+    },
+    {
+        id: 5,
+        title: "Understanding Zakat - The Third Pillar",
+        channel: "Azar-ul-Islam Academy",
+        views: "145K",
+        uploadDate: "4 months ago",
+        duration: "22:30",
+        thumbnail: "https://images.unsplash.com/photo-1594736797933-d0c6e4d6d6c0?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
+        description: "Complete guide to Zakat: who must pay, what types of wealth are applicable, calculation methods, and who are eligible recipients.",
+        category: "fiqh",
+        likes: "9.5K",
+        dislikes: "95"
+    },
+    {
+        id: 6,
+        title: "40 Hadith Series - Hadith #1: Intentions",
+        channel: "Azar-ul-Islam Academy",
+        views: "98K",
+        uploadDate: "1 month ago",
+        duration: "15:20",
+        thumbnail: "https://images.unsplash.com/photo-1543332164-6e82f355badc?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
+        description: "Explanation of the famous hadith: 'Actions are judged by intentions.' Learn the importance of sincerity in worship and daily activities.",
+        category: "hadith",
+        likes: "8.2K",
+        dislikes: "45"
+    },
+    {
+        id: 7,
+        title: "Islamic Golden Age - Scientific Contributions",
+        channel: "Azar-ul-Islam Academy",
+        views: "210K",
+        uploadDate: "8 months ago",
+        duration: "35:50",
+        thumbnail: "https://images.unsplash.com/photo-1516550893924-92d0d54e3e2c?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
+        description: "Explore the remarkable scientific and cultural achievements during the Islamic Golden Age from the 8th to 14th centuries.",
+        category: "history",
+        likes: "14K",
+        dislikes: "120"
+    },
+    {
+        id: 8,
+        title: "Fiqh of Marriage in Islam",
+        channel: "Azar-ul-Islam Academy",
+        views: "167K",
+        uploadDate: "5 months ago",
+        duration: "29:15",
+        thumbnail: "https://images.unsplash.com/photo-1562771247-ea9c3d8bc9a3?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
+        description: "Complete guide to marriage in Islam: conditions, rights of spouses, wedding ceremonies, and maintaining a healthy Islamic marriage.",
+        category: "family",
+        likes: "11K",
+        dislikes: "85"
+    }
+];
+
+// Initialize when DOM is loaded
+document.addEventListener('DOMContentLoaded', function() {
+    // Load videos
+    loadVideos();
+    loadUpNextVideos();
+    
+    // Setup event listeners
+    setupEventListeners();
+    
+    // Set first video as default
+    if (islamicVideos.length > 0) {
+        playVideo(islamicVideos[0]);
+    }
+});
+
+// Setup all event listeners
+function setupEventListeners() {
+    // Mobile menu toggle
+    if (menuToggle) {
+        menuToggle.addEventListener('click', () => {
+            sidebar.classList.toggle('active');
+        });
+    }
+    
+    // Search functionality
+    if (searchBtn) {
+        searchBtn.addEventListener('click', performSearch);
+    }
+    
+    if (searchInput) {
+        searchInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                performSearch();
+            }
+        });
+    }
+    
+    // Video actions
+    if (likeBtn) {
+        likeBtn.addEventListener('click', () => {
+            likeBtn.classList.toggle('active');
+            if (likeBtn.classList.contains('active')) {
+                likeBtn.innerHTML = '<i class="fas fa-thumbs-up"></i><span>Liked</span>';
+                if (dislikeBtn.classList.contains('active')) {
+                    dislikeBtn.classList.remove('active');
+                    dislikeBtn.innerHTML = '<i class="fas fa-thumbs-down"></i><span>Dislike</span>';
+                }
+            } else {
+                likeBtn.innerHTML = '<i class="fas fa-thumbs-up"></i><span>Like</span>';
+            }
+        });
+    }
+    
+    if (dislikeBtn) {
+        dislikeBtn.addEventListener('click', () => {
+            dislikeBtn.classList.toggle('active');
+            if (dislikeBtn.classList.contains('active')) {
+                dislikeBtn.innerHTML = '<i class="fas fa-thumbs-down"></i><span>Disliked</span>';
+                if (likeBtn.classList.contains('active')) {
+                    likeBtn.classList.remove('active');
+                    likeBtn.innerHTML = '<i class="fas fa-thumbs-up"></i><span>Like</span>';
+                }
+            } else {
+                dislikeBtn.innerHTML = '<i class="fas fa-thumbs-down"></i><span>Dislike</span>';
+            }
+        });
+    }
+    
+    if (subscribeBtn) {
+        subscribeBtn.addEventListener('click', () => {
+            subscribeBtn.classList.toggle('subscribed');
+            if (subscribeBtn.classList.contains('subscribed')) {
+                subscribeBtn.innerHTML = '<i class="fas fa-bell"></i><span>SUBSCRIBED</span>';
+            } else {
+                subscribeBtn.innerHTML = '<i class="fas fa-bell"></i><span>SUBSCRIBE</span>';
+            }
+        });
+    }
+    
+    // Modal close
+    if (closeModal) {
+        closeModal.addEventListener('click', () => {
+            videoModal.classList.remove('active');
+        });
+    }
+    
+    // Close modal when clicking outside
+    window.addEventListener('click', (e) => {
+        if (e.target === videoModal) {
+            videoModal.classList.remove('active');
+        }
+    });
+    
+    // Category buttons
+    document.querySelectorAll('.category-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            document.querySelectorAll('.category-btn').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            
+            const category = this.textContent.toLowerCase();
+            filterVideos(category);
+        });
+    });
+    
+    // Playlist cards
+    document.querySelectorAll('.playlist-card').forEach(card => {
+        card.addEventListener('click', function() {
+            const playlist = this.getAttribute('data-playlist');
+            showPlaylistVideos(playlist);
+        });
+    });
+}
+
+// Load videos into grid
+function loadVideos() {
+    if (!videosGrid) return;
+    
+    videosGrid.innerHTML = '';
+    
+    islamicVideos.forEach(video => {
+        const videoElement = createVideoElement(video);
+        videosGrid.appendChild(videoElement);
+    });
+}
+
+// Create video element
+function createVideoElement(video) {
+    const div = document.createElement('div');
+    div.className = 'video-card';
+    div.setAttribute('data-id', video.id);
+    
+    div.innerHTML = `
+        <div class="video-thumbnail">
+            <img src="${video.thumbnail}" alt="${video.title}">
+            <div class="video-duration">${video.duration}</div>
+        </div>
+        <div class="video-info">
+            <h3 class="video-title">${video.title}</h3>
+            <p class="video-channel">${video.channel}</p>
+            <p class="video-stats">${video.views} views • ${video.uploadDate}</p>
+        </div>
+    `;
+    
+    div.addEventListener('click', () => {
+        playVideo(video);
+        // Scroll to video player
+        document.querySelector('.video-player-container').scrollIntoView({ behavior: 'smooth' });
+    });
+    
+    return div;
+}
+
+// Load up next videos
+function loadUpNextVideos() {
+    if (!upNextList) return;
+    
+    upNextList.innerHTML = '';
+    
+    // Take first 4 videos for up next
+    islamicVideos.slice(0, 4).forEach(video => {
+        const div = document.createElement('div');
+        div.className = 'up-next-video';
+        div.setAttribute('data-id', video.id);
+        
+        div.innerHTML = `
+            <div class="up-next-thumbnail">
+                <img src="${video.thumbnail}" alt="${video.title}">
+                <div class="up-next-duration">${video.duration}</div>
+            </div>
+            <div class="up-next-info">
+                <h4 class="up-next-video-title">${video.title}</h4>
+                <p class="up-next-channel">${video.channel}</p>
+                <p class="up-next-stats">${video.views} views</p>
+            </div>
+        `;
+        
+        div.addEventListener('click', () => {
+            playVideo(video);
+        });
+        
+        upNextList.appendChild(div);
+    });
+}
+
+// Play selected video
+function playVideo(video) {
+    if (videoTitle) {
+        videoTitle.textContent = video.title;
+    }
+    
+    if (videoDescription) {
+        videoDescription.textContent = video.description;
+    }
+    
+    // Update video player placeholder
+    if (videoPlayer) {
+        videoPlayer.innerHTML = `
+            <div class="video-placeholder">
+                <i class="fas fa-play-circle"></i>
+                <p>Now Playing: ${video.title}</p>
+                <p style="font-size: 16px; margin-top: 10px;">Duration: ${video.duration}</p>
+            </div>
+        `;
+    }
+    
+    // Update video stats
+    const viewsElement = document.querySelector('.video-stats .views');
+    const uploadDateElement = document.querySelector('.video-stats .upload-date');
+    
+    if (viewsElement) {
+        viewsElement.textContent = `${video.views} views`;
+    }
+    
+    if (uploadDateElement) {
+        uploadDateElement.textContent = ` • ${video.uploadDate}`;
+    }
+    
+    // Update like/dislike counts
+    updateActionCounts(video);
+    
+    // Update up next list (remove current video)
+    updateUpNextList(video.id);
+}
+
+// Update like/dislike counts
+function updateActionCounts(video) {
+    // In a real app, you would update these from the video data
+    // For demo, we'll just set some values
+    if (likeBtn) {
+        likeBtn.innerHTML = `<i class="fas fa-thumbs-up"></i><span>${video.likes}</span>`;
+    }
+    
+    // Reset active states
+    likeBtn.classList.remove('active');
+    dislikeBtn.classList.remove('active');
+}
+
+// Update up next list after playing a video
+function updateUpNextList(currentVideoId) {
+    // Remove the current video from up next list
+    const currentVideoElement = upNextList.querySelector(`[data-id="${currentVideoId}"]`);
+    if (currentVideoElement) {
+        currentVideoElement.remove();
+    }
+    
+    // Add a new random video to the end
+    const remainingVideos = islamicVideos.filter(v => v.id !== currentVideoId);
+    if (remainingVideos.length > 0) {
+        const randomVideo = remainingVideos[Math.floor(Math.random() * remainingVideos.length)];
+        
+        const div = document.createElement('div');
+        div.className = 'up-next-video';
+        div.setAttribute('data-id', randomVideo.id);
+        
+        div.innerHTML = `
+            <div class="up-next-thumbnail">
+                <img src="${randomVideo.thumbnail}" alt="${randomVideo.title}">
+                <div class="up-next-duration">${randomVideo.duration}</div>
+            </div>
+            <div class="up-next-info">
+                <h4 class="up-next-video-title">${randomVideo.title}</h4>
+                <p class="up-next-channel">${randomVideo.channel}</p>
+                <p class="up-next-stats">${randomVideo.views} views</p>
+            </div>
+        `;
+        
+        div.addEventListener('click', () => {
+            playVideo(randomVideo);
+        });
+        
+        upNextList.appendChild(div);
+    }
+}
+
+// Search functionality
+function performSearch() {
+    const query = searchInput.value.trim().toLowerCase();
+    
+    if (!query) {
+        loadVideos();
+        return;
+    }
+    
+    const filteredVideos = islamicVideos.filter(video => 
+        video.title.toLowerCase().includes(query) ||
+        video.description.toLowerCase().includes(query) ||
+        video.category.toLowerCase().includes(query)
+    );
+    
+    // Update grid with search results
+    videosGrid.innerHTML = '';
+    
+    if (filteredVideos.length === 0) {
+        videosGrid.innerHTML = `
+            <div class="no-results" style="grid-column: 1 / -1; text-align: center; padding: 40px;">
+                <i class="fas fa-search" style="font-size: 48px; color: #ccc; margin-bottom: 20px;"></i>
+                <h3>No videos found for "${query}"</h3>
+                <p>Try different search terms</p>
+            </div>
+        `;
+        return;
+    }
+    
+    filteredVideos.forEach(video => {
+        const videoElement = createVideoElement(video);
+        videosGrid.appendChild(videoElement);
+    });
+}
+
+// Filter videos by category
+function filterVideos(category) {
+    if (category === 'all') {
+        loadVideos();
+        return;
+    }
+    
+    const filteredVideos = islamicVideos.filter(video => 
+        video.category.toLowerCase() === category
+    );
+    
+    // Update grid with filtered videos
+    videosGrid.innerHTML = '';
+    
+    if (filteredVideos.length === 0) {
+        videosGrid.innerHTML = `
+            <div class="no-results" style="grid-column: 1 / -1; text-align: center; padding: 40px;">
+                <i class="fas fa-video-slash" style="font-size: 48px; color: #ccc; margin-bottom: 20px;"></i>
+                <h3>No videos in "${category}" category</h3>
+                <p>Check back soon for new content</p>
+            </div>
+        `;
+        return;
+    }
+    
+    filteredVideos.forEach(video => {
+        const videoElement = createVideoElement(video);
+        videosGrid.appendChild(videoElement);
+    });
+}
+
+// Show playlist videos
+function showPlaylistVideos(playlist) {
+    // In a real app, you would fetch playlist videos
+    // For demo, we'll filter by category
+    let category = '';
+    
+    switch(playlist) {
+        case 'quran': category = 'quran'; break;
+        case 'hadith': category = 'hadith'; break;
+        case 'seerah': category = 'seerah'; break;
+        case 'fiqh': category = 'fiqh'; break;
+    }
+    
+    if (category) {
+        // Update category buttons
+        document.querySelectorAll('.category-btn').forEach(btn => btn.classList.remove('active'));
+        const categoryBtn = Array.from(document.querySelectorAll('.category-btn')).find(btn => 
+            btn.textContent.toLowerCase() === category
+        );
+        if (categoryBtn) {
+            categoryBtn.classList.add('active');
+        }
+        
+        filterVideos(category);
+        
+        // Scroll to videos section
+        document.querySelector('.videos-section').scrollIntoView({ behavior: 'smooth' });
+    }
+}
+
+// Initialize tooltips
+function initTooltips() {
+    const tooltipElements = document.querySelectorAll('[title]');
+    
+    tooltipElements.forEach(el => {
+        el.addEventListener('mouseenter', (e) => {
+            const tooltip = document.createElement('div');
+            tooltip.className = 'tooltip';
+            tooltip.textContent = el.getAttribute('title');
+            tooltip.style.position = 'absolute';
+            tooltip.style.background = 'rgba(0,0,0,0.8)';
+            tooltip.style.color = 'white';
+            tooltip.style.padding = '4px 8px';
+            tooltip.style.borderRadius = '4px';
+            tooltip.style.fontSize = '12px';
+            tooltip.style.zIndex = '1000';
+            tooltip.style.pointerEvents = 'none';
+            
+            document.body.appendChild(tooltip);
+            
+            const rect = el.getBoundingClientRect();
+            tooltip.style.left = rect.left + (rect.width / 2) - (tooltip.offsetWidth / 2) + 'px';
+            tooltip.style.top = rect.top - tooltip.offsetHeight - 5 + 'px';
+            
+            el._tooltip = tooltip;
+        });
+        
+        el.addEventListener('mouseleave', () => {
+            if (el._tooltip) {
+                el._tooltip.remove();
+                delete el._tooltip;
+            }
+        });
+    });
+}
+
+// Initialize tooltips when DOM is loaded
+document.addEventListener('DOMContentLoaded', initTooltips);
